@@ -6,8 +6,12 @@ from gridfs import GridFS
 import io
 import sys
 import base64
+from dotenv import load_dotenv
+import os
 
-uri = "mongodb+srv://philippefang973:tpalt2023@orchestralai-db.roc0uk6.mongodb.net/?retryWrites=true&w=majority&appName=OrchestralAI-DB"
+load_dotenv()
+
+uri = os.environ["MONGODB_URI"]
 mongodb = None
 fs, collection, host = None, None, ""
 try:

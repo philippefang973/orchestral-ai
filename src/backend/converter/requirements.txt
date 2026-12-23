@@ -1,12 +1,13 @@
 Werkzeug==2.2.2
-flask
+flask==2.0.3
 flask_cors
+python-dotenv
 pymongo[serv]
 requests
 kaggle
 soundfile
-numpy==1.23.5
-spleeter==2.4.0
+numpy
+spleeter==2.4.2
 basic-pitch==0.2.6
 pydub
 pysndfx

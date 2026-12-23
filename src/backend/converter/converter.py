@@ -7,8 +7,12 @@ from zipfile import ZipFile
 import io
 import sys
 import base64
+import os
+from dotenv import load_dotenv
 
-uri = "mongodb+srv://philippefang973:tpalt2023@orchestralai-db.roc0uk6.mongodb.net/?retryWrites=true&w=majority&appName=OrchestralAI-DB"
+load_dotenv()
+
+uri = os.environ['MONGODB_URI'] 
 mongodb = None
 fs, collection, host = None, None, ""
 try:
