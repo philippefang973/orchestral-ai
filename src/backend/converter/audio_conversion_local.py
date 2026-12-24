@@ -17,6 +17,7 @@ def convert(filestorage,user,directory,logger=print) :
 	audio, sr = sf.read(b)
 	audio = audio[:30*sr]
 	fn = filestorage.filename.split(".")[0]
+	fn = fn.replace(' ','_')
 	proc.run(f"mkdir {directory}/input/{user}".split(" "))
 	proc.run(f"mkdir {directory}/output/{user}".split(" "))
 	sf.write(f"{directory}/input/{user}/{fn}.wav",audio,sr)
@@ -26,6 +27,7 @@ def convert(filestorage,user,directory,logger=print) :
 	proc.run(f"mkdir {directory}/output/{user}/midis".split(" "))
 	proc.run(f"mkdir {directory}/output/{user}/synths".split(" "))
 
+	# Stems extraction
 	now_spleeter = time.time()
 	audio = f"{directory}/input/{user}/{fn}.wav"
 	logger(audio)
@@ -35,6 +37,7 @@ def convert(filestorage,user,directory,logger=print) :
 	now_spleeter = time.time()-now_spleeter
 	logger("Stems generated, generating MIDIs... (40%)")
 
+	# MIDIs generation
 	proc.run("ls -R".split(" "))
 	now_basicp = time.time()
 	stems_dir = f"{directory}/output/{user}/stems/"+audio.split("/")[-1].split(".")[0]
@@ -49,7 +52,7 @@ def convert(filestorage,user,directory,logger=print) :
 	now_basicp = time.time() - now_basicp
 	logger("MIDIs generated, synthesizing with soundfonts... (60%)")
 	now_synth = time.time()
-	soundfont_path = "{directory}/kaggle/sonanita-sf2"
+	soundfont_path = f"{directory}/kaggle/sonanita-sf2"
 	soundfont_files = os.listdir(soundfont_path)
 
 	brass_sf = [sf2 for sf2 in soundfont_files if "Brass" in sf2 and "Bass" not in sf2]
@@ -63,6 +66,7 @@ def convert(filestorage,user,directory,logger=print) :
 
 	midi_files = [f for f in os.listdir(f"{directory}/output/{user}/midis")]
 
+	# Select instruments to play MIDIs, according to stem type
 	synth_dir = f"{directory}/output/{user}/synths"
 	for midi in midi_files :
 		midi_path = os.path.join(f"{directory}/output/{user}/midis",midi)
@@ -108,6 +112,8 @@ def convert(filestorage,user,directory,logger=print) :
 	logger("MIDI synthesized, overlaying sounds... (80%)")
 	now_overlay = time.time()
 	synth_files = [f for f in os.listdir(synth_dir)]
+
+	# Overlay instruments
 	overlay = None
 	for s in synth_files :
 		audio_segment = AudioSegment.from_file(os.path.join(synth_dir,s), format="wav")
@@ -116,7 +122,7 @@ def convert(filestorage,user,directory,logger=print) :
 			overlay = overlay.overlay(audio_segment,position=0)
 		else :
 			overlay = audio_segment
-			
+
 	overlay.export(f"{directory}/output/{user}/result.wav", format="wav")
 	fx = (
 		AudioEffectsChain()
@@ -128,9 +134,11 @@ def convert(filestorage,user,directory,logger=print) :
                wet_gain=0,
                wet_only=False)
 	)
+	# Export
 	output = f"{fn}_converted.wav"
 	fx(f"{directory}/output/{user}/result.wav", f"{directory}/output/{user}/{output}")
 
+	# Final process stats
 	logger(f"spleeter ({now_spleeter} seconds)")
 	logger(f"basic pitch ({now_basicp} seconds)")
 	logger(f"synthesize ({now_synth} seconds)")
