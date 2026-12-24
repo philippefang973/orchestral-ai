@@ -13,3 +13,4 @@ pydub
 pysndfx
 midi2audio
 setuptools<81
+scipy<1.13
